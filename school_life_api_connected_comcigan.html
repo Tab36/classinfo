@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>학교생활 통합 플랫폼</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #f3f5f9;
+    color: #252b3b;
+}
+
+header {
+    height: 70px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+.logo { font-size: 21px; font-weight: bold; color: #3867d6; }
+
+.header-right { display: flex; align-items: center; gap: 20px; }
+.header-info { color: #777; font-size: 14px; }
+
+.login-btn {
+    background: #3867d6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+main {
+    max-width: 1400px;
+    margin: 35px auto;
+    padding: 0 25px;
+}
+
+.welcome { margin-bottom: 25px; }
+.welcome h2 { margin: 0 0 7px; font-size: 25px; }
+.welcome p { margin: 0; color: #888; }
+
+.layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: 0 2px 10px #00000008;
+    margin-bottom: 22px;
+}
+
+.panel-title { font-size: 19px; font-weight: bold; margin-bottom: 20px; }
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 20px;
+}
+
+.tab {
+    border: none;
+    background: none;
+    padding: 12px 18px;
+    color: #888;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.tab.active {
+    color: #3867d6;
+    font-weight: bold;
+    border-bottom: 3px solid #3867d6;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.week-grid {
+    display: grid;
+    grid-template-columns: 65px repeat(5, 1fr);
+    gap: 6px;
+    text-align: center;
+}
+
+.week-grid div {
+    min-height: 65px;
+    border-radius: 7px;
+    background: #f5f7fb;
+    padding: 10px 4px;
+    font-size: 13px;
+}
+
+.week-grid .day,
+.week-grid .period {
+    background: white;
+    font-weight: 800;
+    color: #454d60;
+    min-height: 35px;
+}
+
+.week-grid .period {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+}
+
+.period-time { font-size: 9px; font-weight: 700; color: #777; }
+
+.week-grid .subject { background: #edf2ff; color: #3867d6; }
+
+.teacher {
+    display: block;
+    font-size: 11px;
+    color: #8995b0;
+    margin-top: 6px;
+    font-weight: normal;
+}
+
+.today-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.today-item:last-child { border-bottom: none; }
+
+.time {
+    color: #777;
+    font-size: 12px;
+    width: 100px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.time strong { font-size: 14px; font-weight: 800; color: #454d60; }
+
+.today-subject { display: flex; flex-direction: column; gap: 5px; }
+.subject-name { font-weight: bold; }
+.today-teacher { font-size: 11px; color: #999; }
+.extra { margin-left: auto; color: #3867d6; font-size: 12px; }
+
+.meal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.meal-day {
+    background: #f5f7fb;
+    border-radius: 9px;
+    padding: 15px 8px;
+    text-align: center;
+    font-size: 12px;
+    min-height: 170px;
+}
+
+.meal-day h4 { margin: 0 0 15px; color: #777; font-size: 13px; }
+.meal-day p { line-height: 2; margin: 0; }
+
+.meal-day.today {
+    background: #edf2ff;
+    border: 2px solid #3867d6;
+    color: #3867d6;
+}
+
+.meal-day.today h4 { color: #3867d6; font-weight: bold; }
+
+.today-badge {
+    display: inline-block;
+    background: #3867d6;
+    color: white;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 10px;
+    margin-bottom: 10px;
+}
+
+/* 게시판 */
+
+.notice {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.notice:last-child { border: none; }
+.notice:hover { background: #f7f8fc; }
+
+.notice-title { font-weight: 600; margin-bottom: 7px; }
+.notice-meta { color: #999; font-size: 12px; }
+
+.tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #edf2ff;
+    color: #3867d6;
+    margin-right: 6px;
+}
+
+footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
+
+/* 상세 내용 팝업 */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 32, 50, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 10px 40px #00000025;
+    animation: popup 0.2s ease;
+}
+
+@keyframes popup {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 { margin: 0; font-size: 20px; }
+
+.close-btn {
+    border: none;
+    background: #f1f3f7;
+    border-radius: 7px;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #666;
+}
+
+.modal-category { margin-bottom: 12px; }
+
+.modal-title {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.modal-date {
+    font-size: 13px;
+    color: #999;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-content {
+    padding: 22px 0;
+    line-height: 1.8;
+    font-size: 14px;
+    color: #555;
+    white-space: pre-line;
+    min-height: 120px;
+}
+
+.modal-footer {
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-confirm {
+    background: #3867d6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+
+/* 시간표 학년/반 선택 */
+.panel-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.panel-title-row .panel-title { margin: 0; }
+.class-selectors { display: flex; gap: 7px; }
+.class-selectors select, .auth-input, .subject-select {
+    border: 1px solid #dfe3ec;
+    border-radius: 7px;
+    padding: 9px 11px;
+    background: white;
+    color: #454d60;
+    font: inherit;
+    outline: none;
+}
+.class-selectors select:focus, .auth-input:focus, .subject-select:focus {
+    border-color: #3867d6;
+}
+.header-buttons { display: flex; align-items: center; gap: 8px; }
+.signup-btn {
+    background: white;
+    color: #3867d6;
+    border: 1px solid #3867d6;
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.login-btn { white-space: nowrap; }
+
+/* 로그인 / 회원가입 팝업 */
+.auth-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(25, 32, 50, 0.48);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.auth-overlay.active { display: flex; }
+.auth-modal {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 10px 40px #00000025;
+    animation: popup 0.2s ease;
+}
+.auth-modal h2 { margin: 0; font-size: 21px; }
+.auth-description { color: #888; font-size: 13px; margin: 8px 0 22px; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-field { display: flex; flex-direction: column; gap: 7px; }
+.auth-field label { font-size: 13px; font-weight: 600; color: #555e70; }
+.auth-input, .subject-select { width: 100%; padding: 11px 12px; font-size: 14px; }
+.auth-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.auth-cancel, .auth-submit {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 17px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.auth-cancel { background: #f1f3f7; color: #666; }
+.auth-submit { background: #3867d6; color: white; }
+.auth-modal .close-btn { flex-shrink: 0; }
+.auth-heading { display: flex; justify-content: space-between; align-items: center; }
+.auth-note { font-size: 12px; color: #999; margin-top: 14px; line-height: 1.5; }
+
+
+/* 월간 일정 달력 */
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.calendar-toolbar button{border:1px solid #dfe3ec;background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;color:#454d60}
+.calendar-month{font-weight:700;font-size:17px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{text-align:center;color:#858da0;font-size:12px;font-weight:700;padding:8px 0}
+.calendar-day{min-height:92px;background:#f7f8fb;border-radius:8px;padding:7px 5px;overflow:hidden}
+.calendar-day.muted{opacity:.4}.calendar-day.today{outline:2px solid #3867d6;background:#edf2ff}
+.calendar-date{font-size:12px;font-weight:700;margin-bottom:5px}
+.calendar-event{display:block;width:100%;border:0;border-radius:4px;background:#e4ebff;color:#315fc4;text-align:left;font-size:10px;padding:4px;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+@media(max-width:650px){.calendar-day{min-height:70px;padding:4px 2px}.calendar-event{font-size:9px;padding:3px 2px}.calendar-grid{gap:3px}}
+
+/* 교사 계정 및 일정 관리 */
+.account-wrap { position: relative; }
+.account-btn { border: 1px solid #dfe3ec; background: #fff; color: #34405a; border-radius: 8px; padding: 10px 13px; cursor: pointer; font-size: 14px; }
+.account-menu { display:none; position:absolute; right:0; top:calc(100% + 8px); width:150px; background:#fff; border:1px solid #e7eaf0; border-radius:9px; box-shadow:0 8px 24px #00000018; z-index:20; padding:6px; }
+.account-menu.active { display:block; }
+.account-menu button { display:block; width:100%; text-align:left; border:0; background:white; padding:10px; border-radius:6px; cursor:pointer; color:#454d60; }
+.account-menu button:hover { background:#f3f5f9; }
+.teacher-panel { border:1px solid #e7edfb; }
+.teacher-tabs { margin-top:-5px; }
+.teacher-week-grid { display:grid; grid-template-columns:55px repeat(5,minmax(0,1fr)); gap:6px; text-align:center; }
+.teacher-week-grid > div { background:#f5f7fb; border-radius:7px; padding:12px 4px; min-height:48px; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.teacher-week-grid .day,.teacher-week-grid .period { background:white; font-weight:700; color:#454d60; }
+.teacher-week-grid > div:not(.day):not(.period) { background:#edf2ff; color:#3867d6; font-weight:600; }
+.teacher-hint { color:#999; font-size:12px; margin:14px 0 0; }
+.my-event-list,.teacher-board-list { display:flex; flex-direction:column; }
+.my-event-list .notice,.teacher-board-list .notice { border-bottom:1px solid #eee; }
+.teacher-board-heading { margin-bottom:14px; }
+.add-event-btn { border:0; background:#3867d6; color:white; border-radius:7px; padding:10px 14px; cursor:pointer; white-space:nowrap; }
+.board-tools { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.board-tools select { border:1px solid #dfe3ec; border-radius:7px; padding:9px 10px; color:#454d60; background:white; font:inherit; font-size:13px; }
+.notice-target { display:inline-block; margin-left:7px; color:#929bad; font-size:11px; }
+.event-modal { max-height:90vh; overflow-y:auto; }
+.event-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.event-form-grid .full { grid-column:1 / -1; }
+.event-form-grid label,.settings-form label { display:block; font-size:13px; font-weight:600; color:#555e70; margin-bottom:6px; }
+.event-form-grid input,.event-form-grid select,.event-form-grid textarea,.settings-form input,.settings-form select { width:100%; border:1px solid #dfe3ec; border-radius:7px; padding:10px 11px; font:inherit; font-size:14px; color:#454d60; background:white; }
+.event-form-grid textarea { min-height:90px; resize:vertical; }
+.settings-form { display:flex; flex-direction:column; gap:14px; margin-top:20px; }
+.settings-field { display:flex; flex-direction:column; }
+.empty-state { padding:25px 10px; text-align:center; color:#999; font-size:13px; }
+@media(max-width:850px) { .board-tools select { flex:1 1 42%; min-width:125px; } .teacher-week-grid { gap:3px; } .teacher-week-grid > div { font-size:10px; padding:8px 2px; } .event-form-grid { grid-template-columns:1fr; } .event-form-grid .full { grid-column:auto; } .account-btn { padding:9px 10px; font-size:12px; } }
+
+@media(max-width: 850px) {
+    .header-right { gap: 10px; }
+    .header-buttons { gap: 5px; }
+    .signup-btn, .login-btn { padding: 9px 10px; font-size: 12px; }
+    .panel-title-row { align-items: flex-start; flex-direction: column; }
+}
+
+@media(max-width: 850px) {
+    .layout { grid-template-columns: 1fr; }
+    main { padding: 0 15px; }
+    .week-grid { gap: 3px; }
+    .week-grid div { font-size: 11px; padding: 8px 2px; }
+    .meal-grid { gap: 4px; }
+    .meal-day { padding: 12px 3px; font-size: 10px; }
+    .header-info { display: none; }
+    .tab { padding: 12px 10px; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">SCHOOL LIFE</div>
+<div class="header-right">
+<div class="header-info">2026년 12월 11일 · 금요일</div>
+<div class="header-buttons">
+<button class="signup-btn" onclick="openAuth('signupOverlay')">교사 회원가입</button>
+<button class="login-btn" id="loginButton" onclick="demoLogin()">교사 로그인</button>
+<div class="account-wrap" id="accountWrap" style="display:none">
+<button class="account-btn" id="accountButton" onclick="toggleAccountMenu()"><span id="accountName">김민수 선생님</span> ▾</button>
+<div class="account-menu" id="accountMenu">
+<button onclick="openSettings()">계정 설정</button>
+<button onclick="logoutDemo()">로그아웃</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main>
+<div class="welcome">
+<h2>학교생활 통합 정보</h2>
+<p>오늘의 학교 일정을 확인하세요.</p>
+</div>
+<div class="layout">
+<section><div class="panel teacher-panel" id="teacherBoardPanel" style="display:none">
+<div class="panel-title-row teacher-board-heading">
+<div class="panel-title">내 일정</div>
+<button class="add-event-btn" onclick="openScheduleModal()">＋ 일정 추가</button>
+</div>
+<div class="board-tools">
+<select aria-label="종류 필터" id="categoryFilter" onchange="renderTeacherBoard()">
+<option value="all">모든 종류</option><option>수행평가</option><option>이동수업</option><option>공지사항</option><option>행사·대회</option>
+</select>
+<select aria-label="학년 필터" id="gradeFilter" onchange="renderTeacherBoard()">
+<option value="all">모든 학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+</select>
+<select aria-label="반 필터" id="classFilter" onchange="renderTeacherBoard()">
+<option value="all">모든 반</option>
+<option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option><option value="8">8반</option><option value="9">9반</option><option value="10">10반</option>
+</select>
+<select aria-label="정렬 방식" id="sortFilter" onchange="renderTeacherBoard()">
+<option value="dateAsc">시간순</option><option value="dateDesc">시간 역순</option><option value="grade">학년별</option><option value="gradeClass">학년/반별</option>
+</select>
+</div>
+<div class="teacher-board-list" id="teacherBoardList"></div>
+</div><div class="panel" id="teacherUpcomingPanel" style="display:none">
+<div class="panel-title">다가오는 일정</div>
+<div class="notice" onclick="openNotice('수학 수행평가','수행평가','2026.12.15','수학 수행평가가 예정되어 있습니다.\\n\\n평가 범위: Lorem ipsum dolor sit amet\\n준비물: 필기구')">
+<span class="tag">수행평가</span>
+<span>수학 수행평가</span>
+<div class="notice-meta">12월 15일</div>
+</div>
+<div class="notice" onclick="openNotice('과학실 이동 수업','이동수업','2026.12.16','과학 수업 장소가 변경되었습니다.\\n\\n장소: 과학실')">
+<span class="tag">이동수업</span>
+<span>과학실 이동 수업</span>
+<div class="notice-meta">12월 16일</div>
+</div>
+</div><div class="panel">
+<div class="panel-title-row">
+<div class="panel-title">시간표</div>
+<div class="class-selectors" id="classSelectors">
+<select aria-label="학년 선택" id="gradeSelect" onchange="updateClassOptions()"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select>
+<select aria-label="반 선택" id="classSelect" onchange="loadComciganTimetable()"><option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option><option value="8">8반</option></select>
+</div>
+</div>
+<div class="tabs">
+<button class="tab active" onclick="showTab('week',this)"><span id="weekTabLabel">주간 시간표</span></button>
+<button class="tab" onclick="showTab('today',this)">일일 시간표</button>
+<button class="tab" onclick="showTab('meal',this)">주간 급식표</button>
+<button class="tab" id="calendarTabButton" onclick="showTab('calendar',this)" style="display:none">내 일정</button>
+</div>
+<div class="tab-content active" id="week">
+<div id="studentWeekGrid">
+<div class="week-grid">
+<div class="day">교시</div>
+<div class="day">월</div><div class="day">화</div>
+<div class="day">수</div><div class="day">목</div>
+<div class="day">금</div>
+<div class="period">1교시<span class="period-time">00:00-00:00</span></div>
+<div class="subject">국어<span class="teacher">김ㅇㅇ</span></div>
+<div class="subject">수학<span class="teacher">박ㅇㅇ</span></div>
+<div class="subject">영어<span class="teacher">이ㅇㅇ</span></div>
+<div class="subject">과학<span class="teacher">최ㅇㅇ</span></div>
+<div class="subject">사회<span class="teacher">정ㅇㅇ</span></div>
+<div class="period">2교시<span class="period-time">00:00-00:00</span></div>
+<div class="subject">수학<span class="teacher">박ㅇㅇ</span></div>
+<div class="subject">과학<span class="teacher">최ㅇㅇ</span></div>
+<div class="subject">국어<span class="teacher">김ㅇㅇ</span></div>
+<div class="subject">영어<span class="teacher">이ㅇㅇ</span></div>
+<div class="subject">체육<span class="teacher">한ㅇㅇ</span></div>
+<div class="period">3교시<span class="period-time">00:00-00:00</span></div>
+<div class="subject">영어<span class="teacher">이ㅇㅇ</span></div>
+<div class="subject">사회<span class="teacher">정ㅇㅇ</span></div>
+<div class="subject">수학<span class="teacher">박ㅇㅇ</span></div>
+<div class="subject">미술<span class="teacher">윤ㅇㅇ</span></div>
+<div class="subject">과학<span class="teacher">최ㅇㅇ</span></div>
+<div class="period">4교시<span class="period-time">00:00-00:00</span></div>
+<div class="subject">과학<span class="teacher">최ㅇㅇ</span></div>
+<div class="subject">국어<span class="teacher">김ㅇㅇ</span></div>
+<div class="subject">체육<span class="teacher">한ㅇㅇ</span></div>
+<div class="subject">수학<span class="teacher">박ㅇㅇ</span></div>
+<div class="subject">음악<span class="teacher">조ㅇㅇ</span></div>
+</div>
+</div>
+<div class="teacher-week-grid" id="teacherWeekGrid" style="display:none">
+<div class="day">교시</div><div class="day">월</div><div class="day">화</div><div class="day">수</div><div class="day">목</div><div class="day">금</div>
+<div class="period">1교시</div><div>2-1 과학</div><div>1-3 과학</div><div>2-4 과학</div><div>3-2 과학</div><div>2-1 과학</div>
+<div class="period">2교시</div><div>1-2 과학</div><div>2-3 과학</div><div>3-1 과학</div><div>2-2 과학</div><div>1-3 과학</div>
+<div class="period">3교시</div><div>3-2 과학</div><div>2-1 과학</div><div>1-1 과학</div><div>2-4 과학</div><div>3-1 과학</div>
+<div class="period">4교시</div><div>2-2 과학</div><div>3-3 과학</div><div>2-3 과학</div><div>1-2 과학</div><div>2-1 과학</div>
+</div>
+<p class="teacher-hint" id="teacherWeekHint" style="display:none">예시 교사 계정의 시간표입니다. 실제 컴시간 데이터와 연결되지는 않았습니다.</p>
+</div>
+<div class="tab-content" id="today">
+<div id="studentToday">
+<div class="today-item">
+<div class="time"><strong>1교시</strong><span>00:00-00:00</span></div>
+<div class="today-subject"><span class="subject-name">국어</span><span class="today-teacher">김ㅇㅇ 선생님</span></div>
+</div>
+<div class="today-item">
+<div class="time"><strong>2교시</strong><span>00:00-00:00</span></div>
+<div class="today-subject"><span class="subject-name">수학</span><span class="today-teacher">박ㅇㅇ 선생님</span></div>
+<span class="extra">수행평가</span>
+</div>
+<div class="today-item">
+<div class="time"><strong>3교시</strong><span>00:00-00:00</span></div>
+<div class="today-subject"><span class="subject-name">과학</span><span class="today-teacher">최ㅇㅇ 선생님</span></div>
+<span class="extra">과학실 이동</span>
+</div>
+<div class="today-item">
+<div class="time"><strong>4교시</strong><span>00:00-00:00</span></div>
+<div class="today-subject"><span class="subject-name">영어</span><span class="today-teacher">이ㅇㅇ 선생님</span></div>
+</div>
+</div>
+<div id="teacherToday" style="display:none"></div>
+</div>
+<div class="tab-content" id="meal">
+<div class="meal-grid">
+<div class="meal-day"><h4>월요일</h4><p>Lorem ipsum<br/>Lorem ipsum<br/>Lorem ipsum</p></div>
+<div class="meal-day"><h4>화요일</h4><p>Lorem ipsum<br/>Lorem ipsum<br/>Lorem ipsum</p></div>
+<div class="meal-day"><h4>수요일</h4><p>Lorem ipsum<br/>Lorem ipsum<br/>Lorem ipsum</p></div>
+<div class="meal-day"><h4>목요일</h4><p>Lorem ipsum<br/>Lorem ipsum<br/>Lorem ipsum</p></div>
+<div class="meal-day today"><h4>금요일</h4><span class="today-badge">TODAY</span><p>Lorem ipsum<br/>Lorem ipsum<br/>Lorem ipsum</p></div>
+</div>
+</div>
+<div class="tab-content" id="calendar">
+<div class="calendar-toolbar">
+<button onclick="changeCalendarMonth(-1)" type="button">이전</button>
+<div class="calendar-month" id="calendarMonthLabel"></div>
+<button onclick="changeCalendarMonth(1)" type="button">다음</button>
+</div>
+<div class="calendar-grid" id="calendarGrid"></div>
+</div>
+</div>
+
+<!-- 교사 일정 관리 게시판 -->
+
+
+</section>
+<aside>
+<div class="panel">
+<div class="panel-title">공지사항</div>
+<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.10','Lorem ipsum dolor sit amet, consectetur adipiscing elit.\\n\\nSed do eiusmod tempor incididunt ut labore et dolore magna aliqua.')">
+<div class="notice-title">Lorem ipsum dolor sit amet</div>
+<div class="notice-meta">2026.12.10</div>
+</div>
+<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.09','Lorem ipsum dolor sit amet, consectetur adipiscing elit.')">
+<div class="notice-title">Lorem ipsum dolor sit amet</div>
+<div class="notice-meta">2026.12.09</div>
+</div>
+<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.08','Lorem ipsum dolor sit amet, consectetur adipiscing elit.')">
+<div class="notice-title">Lorem ipsum dolor sit amet</div>
+<div class="notice-meta">2026.12.08</div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-title">교내 행사 / 대회</div>
+<div class="notice" onclick="openNotice('교내 과학 탐구 대회','대회','2026.12.11','교내 과학 탐구 대회 참가자를 모집합니다.\\n\\n신청 기간: 12.11 ~ 12.20\\n장소: 과학실\\n참가 대상: 전교생')">
+<span class="tag">대회</span>
+<div class="notice-title">교내 과학 탐구 대회</div>
+<div class="notice-meta">신청 기간: 12.11 ~ 12.20</div>
+</div>
+<div class="notice" onclick="openNotice('학교 축제','행사','2026.12.22','학교 축제가 개최됩니다.\\n\\n일시: 12월 22일\\n장소: 강당')">
+<span class="tag">행사</span>
+<div class="notice-title">학교 축제</div>
+<div class="notice-meta">12월 22일 개최</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<footer>SCHOOL LIFE · School Information Platform</footer>
+<!-- 상세 내용 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOutside(event)">
+<div class="modal">
+<div class="modal-header">
+<h2>게시글 상세 정보</h2>
+<button class="close-btn" onclick="closeModal()">×</button>
+</div>
+<div class="modal-category" id="modalCategory"></div>
+<div class="modal-title" id="modalTitle"></div>
+<div class="modal-date" id="modalDate"></div>
+<div class="modal-content" id="modalContent"></div>
+<div class="modal-footer" id="modalFooter">
+<button class="modal-confirm" onclick="closeModal()">확인</button>
+</div>
+</div>
+</div>
+<!-- 교사 로그인 팝업 -->
+<div class="auth-overlay" id="loginOverlay" onclick="closeAuthOutside(event)">
+<div class="auth-modal">
+<div class="auth-heading">
+<h2>교사 로그인</h2>
+<button class="close-btn" onclick="closeAuth('loginOverlay')" type="button">×</button>
+</div>
+<p class="auth-description">아이디와 비밀번호를 입력하세요.</p>
+<form class="auth-form" onsubmit="demoLogin(event)">
+<div class="auth-field">
+<label for="loginId">아이디</label>
+<input class="auth-input" id="loginId" placeholder="아이디 입력" required="" type="text"/>
+</div>
+<div class="auth-field">
+<label for="loginPassword">비밀번호</label>
+<input class="auth-input" id="loginPassword" placeholder="비밀번호 입력" required="" type="password"/>
+</div>
+<div class="auth-actions">
+<button class="auth-cancel" onclick="closeAuth('loginOverlay')" type="button">취소</button>
+<button class="auth-submit" type="submit">로그인</button>
+</div>
+</form>
+<div class="auth-note">승인된 교사 계정으로 로그인할 수 있습니다.</div>
+</div>
+</div>
+<!-- 교사 회원가입 팝업 -->
+<div class="auth-overlay" id="signupOverlay" onclick="closeAuthOutside(event)">
+<div class="auth-modal">
+<div class="auth-heading">
+<h2>교사 회원가입</h2>
+<button class="close-btn" onclick="closeAuth('signupOverlay')" type="button">×</button>
+</div>
+<p class="auth-description">회원가입 정보를 입력하세요.</p>
+<form class="auth-form" onsubmit="demoSignup(event)">
+<div class="auth-field">
+<label for="signupName">이름</label>
+<input class="auth-input" id="signupName" placeholder="이름 입력" required="" type="text"/>
+</div>
+<div class="auth-field">
+<label for="signupId">아이디</label>
+<input class="auth-input" id="signupId" placeholder="아이디 입력" required="" type="text"/>
+</div>
+<div class="auth-field">
+<label for="signupPassword">비밀번호</label>
+<input class="auth-input" id="signupPassword" placeholder="비밀번호 입력" required="" type="password"/>
+</div>
+<div class="auth-field">
+<label for="signupPasswordConfirm">비밀번호 확인</label>
+<input class="auth-input" id="signupPasswordConfirm" placeholder="비밀번호 다시 입력" required="" type="password"/>
+</div>
+<div class="auth-field">
+<label for="signupSubject">담당 과목</label>
+<select class="subject-select" id="signupSubject" required="">
+<option value="">과목 선택</option>
+<option>국어</option>
+<option>영어</option>
+<option>수학</option>
+<option>사회</option>
+<option>과학</option>
+<option>음악</option>
+<option>미술</option>
+<option>체육</option>
+<option>도덕</option>
+<option>기술</option>
+<option>가정</option>
+<option>정보</option>
+<option>진로직업</option>
+</select>
+</div>
+<div class="auth-actions">
+<button class="auth-cancel" onclick="closeAuth('signupOverlay')" type="button">취소</button>
+<button class="auth-submit" type="submit">가입하기</button>
+</div>
+</form>
+<div class="auth-note">가입 신청 후 관리자 승인까지 기다려 주세요.</div>
+</div>
+</div>
+<!-- 계정 설정 팝업 -->
+<div class="auth-overlay" id="settingsOverlay" onclick="closeAuthOutside(event)">
+<div class="auth-modal">
+<div class="auth-heading"><h2>계정 설정</h2><button class="close-btn" onclick="closeAuth('settingsOverlay')">×</button></div>
+<p class="auth-description">교사 계정 정보를 수정합니다. 변경 내용은 현재 화면에만 적용됩니다.</p>
+<form class="settings-form" onsubmit="saveSettings(event)">
+<div class="settings-field"><label for="settingsName">표시 이름</label><input id="settingsName" required=""/></div>
+<div class="settings-field"><label for="settingsSubject">담당 과목</label><select id="settingsSubject"><option>국어</option><option>영어</option><option>수학</option><option>사회</option><option>과학</option><option>음악</option><option>미술</option><option>체육</option><option>도덕</option><option>기술</option><option>가정</option><option>정보</option><option>진로직업</option></select></div>
+<div class="auth-actions"><button class="auth-cancel" onclick="closeAuth('settingsOverlay')" type="button">취소</button><button class="auth-submit" type="submit">저장</button></div>
+</form>
+</div>
+</div>
+<!-- 일정 추가 팝업 -->
+<div class="auth-overlay" id="scheduleOverlay" onclick="closeAuthOutside(event)">
+<div class="auth-modal event-modal">
+<div class="auth-heading"><h2 id="scheduleModalTitle">일정 추가</h2><button class="close-btn" onclick="closeAuth('scheduleOverlay')">×</button></div>
+<p class="auth-description">학생들에게 표시할 수행평가, 이동수업 등의 일정을 등록합니다.</p>
+<form class="auth-form" id="scheduleForm" onsubmit="saveTeacherEvent(event)">
+<input id="editingEventId" type="hidden"/>
+<div class="event-form-grid">
+<div><label for="eventType">일정 종류</label><select id="eventType" required=""><option>수행평가</option><option>이동수업</option><option>공지사항</option><option>행사·대회</option></select></div>
+<div><label for="eventDate">날짜</label><input id="eventDate" required="" type="date"/></div>
+<div class="full"><label for="eventTitle">제목</label><input id="eventTitle" placeholder="예: 과학 실험 수행평가" required=""/></div>
+<div><label for="eventGrade">대상 학년</label><select id="eventGrade" onchange="updateEventClassOptions()"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="all">전체 학년</option></select></div>
+<div><label for="eventClass">대상 반</label><select id="eventClass"><option value="all">전체 반</option></select></div>
+<div><label for="eventPeriod">교시</label><select id="eventPeriod"><option value="">선택 안 함</option><option>1교시</option><option>2교시</option><option>3교시</option><option>4교시</option><option>5교시</option><option>6교시</option><option>7교시</option></select></div>
+<div><label for="eventLocation">장소</label><input id="eventLocation" placeholder="예: 과학실"/></div>
+<div class="full"><label for="eventDescription">상세 내용</label><textarea id="eventDescription" placeholder="평가 범위, 준비물, 변경 내용 등을 입력하세요."></textarea></div>
+</div>
+<div class="auth-actions"><button class="auth-cancel" onclick="closeAuth('scheduleOverlay')" type="button">취소</button><button class="auth-cancel" id="deleteEventButton" onclick="deleteEditingEvent()" style="display:none" type="button">삭제</button><button class="auth-submit" id="scheduleSubmitButton" type="submit">등록</button></div>
+</form>
+</div>
+</div>
+<script>
+
+function updateClassOptions() {
+    const grade = Number(document.getElementById('gradeSelect').value);
+    const select = document.getElementById('classSelect');
+    const old = Number(select.value) || 1;
+    const counts = [8, 11, 8];
+    const count = counts[grade - 1] || 8;
+    select.innerHTML = '';
+    for (let i = 1; i <= count; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i + '반';
+        select.appendChild(option);
+    }
+    select.value = String(Math.min(old, count));
+    loadComciganTimetable();
+}
+
+function openAuth(id) {
+    document.getElementById(id).classList.add('active');
+}
+
+function closeAuth(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function closeAuthOutside(event) {
+    if (event.target === event.currentTarget) {
+        event.currentTarget.classList.remove('active');
+    }
+}
+
+const API_BASE = 'https://popboard.seojin8550.workers.dev';
+const TOKEN_KEY = 'schoolLifeToken';
+const demoTeacher = { name: '', subject: '' };
+let teacherEvents = [];
+
+async function apiRequest(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch(API_BASE + path, { ...options, headers });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `API 오류 (${response.status})`);
+    return data;
+}
+
+
+let comciganData = null;
+let comciganRequestId = 0;
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+async function loadComciganTimetable() {
+    if (document.getElementById('accountWrap').style.display === 'block') return;
+    const grade = Number(document.getElementById('gradeSelect').value);
+    const classNum = Number(document.getElementById('classSelect').value);
+    const requestId = ++comciganRequestId;
+    const grid = document.getElementById('studentWeekGrid');
+    const today = document.getElementById('studentToday');
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;padding:24px">컴시간 시간표를 불러오는 중...</p>';
+    today.innerHTML = '<p style="text-align:center;color:#888;padding:24px">시간표를 불러오는 중...</p>';
+
+    try {
+        const response = await fetch(`${API_BASE}/comcigan?grade=${grade}&classNum=${classNum}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `시간표 조회 실패 (${response.status})`);
+        if (requestId !== comciganRequestId) return;
+        comciganData = data;
+        renderComciganWeek(data);
+        renderComciganToday(data);
+    } catch (error) {
+        if (requestId !== comciganRequestId) return;
+        const message = escapeHtml(error.message || '시간표를 불러오지 못했습니다.');
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#c44;padding:24px">${message}</p>`;
+        today.innerHTML = `<p style="text-align:center;color:#c44;padding:24px">${message}</p>`;
+    }
+}
+
+function renderComciganWeek(data) {
+    const days = ['월', '화', '수', '목', '금'];
+    const timetable = data.timetable || [];
+    const times = data.times || [];
+    const maxPeriods = Math.max(0, ...timetable.map(day => (day.items || []).length));
+    let html = '<div class="week-grid"><div class="day">교시</div>' + days.map(d => `<div class="day">${d}</div>`).join('');
+    for (let period = 0; period < maxPeriods; period++) {
+        const start = times[period] || '';
+        html += `<div class="period">${period + 1}교시<span class="period-time">${escapeHtml(start)}</span></div>`;
+        for (let day = 0; day < 5; day++) {
+            const item = timetable[day]?.items?.[period];
+            if (!item) html += '<div>-</div>';
+            else html += `<div class="subject">${escapeHtml(item.subject || '미정')}<span class="teacher">${escapeHtml(item.teacher || '')}</span></div>`;
+        }
+    }
+    html += '</div>';
+    document.getElementById('studentWeekGrid').innerHTML = html;
+}
+
+function renderComciganToday(data) {
+    const weekday = new Date().getDay();
+    const dayIndex = weekday >= 1 && weekday <= 5 ? weekday - 1 : -1;
+    const container = document.getElementById('studentToday');
+    if (dayIndex < 0) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:24px">오늘은 수업이 없는 날이야.</p>';
+        return;
+    }
+    const items = data.timetable?.[dayIndex]?.items || [];
+    const times = data.times || [];
+    if (!items.length) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:24px">오늘 등록된 수업이 없어.</p>';
+        return;
+    }
+    container.innerHTML = items.map((item, i) => `<div class="today-item"><div class="time"><strong>${i + 1}교시</strong><span>${escapeHtml(times[i] || '')}</span></div><div class="today-subject"><span class="subject-name">${escapeHtml(item.subject || '미정')}</span><span class="today-teacher">${escapeHtml(item.teacher || '')}</span></div></div>`).join('');
+}
+
+async function loadTeacherEvents() {
+    teacherEvents = await apiRequest('/schedules');
+    renderTeacherBoard();
+    renderCalendar();
+}
+
+function activateTeacher(teacher) {
+    demoTeacher.name = teacher.name;
+    demoTeacher.subject = teacher.subject;
+    document.getElementById('loginButton').style.display = 'none';
+    document.querySelector('.header-buttons .signup-btn').style.display = 'none';
+    document.getElementById('accountWrap').style.display = 'block';
+    document.getElementById('teacherBoardPanel').style.display = 'block';
+    document.getElementById('teacherUpcomingPanel').style.display = 'block';
+    document.getElementById('weekTabLabel').textContent = '내 시간표';
+    document.getElementById('classSelectors').style.display = 'none';
+    document.getElementById('studentToday').style.display = 'none';
+    document.getElementById('teacherToday').style.display = 'block';
+    document.getElementById('studentWeekGrid').style.display = 'none';
+    document.getElementById('teacherWeekGrid').style.display = 'grid';
+    document.getElementById('teacherWeekHint').style.display = 'block';
+    document.getElementById('calendarTabButton').style.display = 'inline-block';
+    renderTeacherDailySchedule();
+    updateAccountDisplay();
+    renderTeacherBoard();
+    renderCalendar();
+}
+
+async function initializeApp() {
+    try { await loadTeacherEvents(); }
+    catch (error) { console.error('일정 불러오기 실패:', error); }
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+        loadComciganTimetable();
+        return;
+    }
+    try {
+        const teacher = await apiRequest('/auth/me');
+        activateTeacher(teacher);
+        await loadTeacherEvents();
+    } catch (error) {
+        localStorage.removeItem(TOKEN_KEY);
+        loadComciganTimetable();
+    }
+}
+
+async function demoLogin(event) {
+    if (!event) { openAuth('loginOverlay'); return; }
+    event.preventDefault();
+    const button = document.querySelector('#loginOverlay .auth-submit');
+    button.disabled = true;
+    try {
+        const result = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+                username: document.getElementById('loginId').value.trim(),
+                password: document.getElementById('loginPassword').value
+            })
+        });
+        localStorage.setItem(TOKEN_KEY, result.token);
+        activateTeacher(result.teacher);
+        await loadTeacherEvents();
+        closeAuth('loginOverlay');
+        document.getElementById('loginPassword').value = '';
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function updateAccountDisplay() {
+    document.getElementById('accountName').textContent = demoTeacher.name + ' · ' + demoTeacher.subject;
+    document.querySelectorAll('#teacherWeekGrid > div:not(.day):not(.period)').forEach(cell => {
+        const roomClass = cell.textContent.trim().split(' ')[0];
+        cell.textContent = roomClass + ' ' + demoTeacher.subject;
+    });
+}
+
+function toggleAccountMenu() {
+    document.getElementById('accountMenu').classList.toggle('active');
+}
+
+function openSettings() {
+    document.getElementById('accountMenu').classList.remove('active');
+    document.getElementById('settingsName').value = demoTeacher.name.replace(/ 선생님$/, '');
+    document.getElementById('settingsSubject').value = demoTeacher.subject;
+    openAuth('settingsOverlay');
+}
+
+function saveSettings(event) {
+    event.preventDefault();
+    demoTeacher.name = document.getElementById('settingsName').value.trim() + ' 선생님';
+    demoTeacher.subject = document.getElementById('settingsSubject').value;
+    updateAccountDisplay();
+    closeAuth('settingsOverlay');
+    alert('계정 설정을 화면에 반영했습니다.');
+}
+
+function logoutDemo() {
+    localStorage.removeItem(TOKEN_KEY);
+    document.getElementById('accountMenu').classList.remove('active');
+    document.getElementById('accountWrap').style.display = 'none';
+    document.getElementById('loginButton').style.display = 'inline-block';
+    document.querySelector('.header-buttons .signup-btn').style.display = 'inline-block';
+    document.getElementById('weekTabLabel').textContent = '주간 시간표';
+    document.getElementById('classSelectors').style.display = 'flex';
+    document.getElementById('studentToday').style.display = 'block';
+    document.getElementById('teacherToday').style.display = 'none';
+    document.getElementById('studentWeekGrid').style.display = 'grid';
+    document.getElementById('teacherWeekGrid').style.display = 'none';
+    document.getElementById('teacherWeekHint').style.display = 'none';
+    document.getElementById('calendarTabButton').style.display = 'none';
+    document.querySelectorAll('.tabs .tab').forEach(b => b.classList.remove('active'));
+    document.querySelector('.tabs .tab').classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('week').classList.add('active');
+    document.getElementById('teacherBoardPanel').style.display = 'none';
+    document.getElementById('teacherUpcomingPanel').style.display = 'none';
+    loadComciganTimetable();
+}
+
+function renderTeacherDailySchedule() {
+    const container = document.getElementById('teacherToday');
+    const today = new Date();
+    const day = today.getDay();
+    const weekdayIndex = day >= 1 && day <= 5 ? day - 1 : 0;
+    const rows = [
+        ['2-1','1-3','2-4','3-2','2-1'],
+        ['1-2','2-3','3-1','2-2','1-3'],
+        ['3-2','2-1','1-1','2-4','3-1'],
+        ['2-2','3-3','2-3','1-2','2-1']
+    ];
+    const periods = ['09:00-09:45','09:55-10:40','10:50-11:35','11:45-12:30'];
+    container.innerHTML = rows.map((row,i) => `<div class="today-item"><div class="time"><strong>${i+1}교시</strong><span>${periods[i]}</span></div><div class="today-subject"><span class="subject-name">${row[weekdayIndex]} ${demoTeacher.subject}</span><span class="today-teacher">담당 수업</span></div></div>`).join('');
+}
+
+let calendarCursor = new Date();
+function changeCalendarMonth(amount) { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth()+amount, 1); renderCalendar(); }
+function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    if (!grid) return;
+    const year = calendarCursor.getFullYear(), month = calendarCursor.getMonth();
+    document.getElementById('calendarMonthLabel').textContent = `${year}년 ${month+1}월`;
+    const names = ['일','월','화','수','목','금','토'];
+    grid.innerHTML = names.map(n=>`<div class="calendar-weekday">${n}</div>`).join('');
+    const first = new Date(year,month,1), offset = first.getDay(), count = new Date(year,month+1,0).getDate();
+    const today = new Date();
+    for(let i=0;i<42;i++) {
+        const date = new Date(year,month,1-offset+i), inMonth = date.getMonth()===month;
+        const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        const cell = document.createElement('div'); cell.className='calendar-day'+(!inMonth?' muted':'')+(date.toDateString()===today.toDateString()?' today':'');
+        const number = document.createElement('div'); number.className='calendar-date'; number.textContent=date.getDate(); cell.appendChild(number);
+        teacherEvents.filter(e=>e.date===key).forEach(item=>{const b=document.createElement('button');b.className='calendar-event';b.textContent=item.title;b.addEventListener('click',()=>openEventDetails(item));cell.appendChild(b);});
+        grid.appendChild(cell);
+    }
+}
+
+function openEventDetails(item) {
+    openNotice(item.title,item.type,item.date,item.description+(item.period?'\n교시: '+item.period:'')+(item.location?'\n장소: '+item.location:'')+'\n대상: '+formatTarget(item));
+    document.getElementById('modalFooter').innerHTML='<button class="modal-confirm" onclick="closeModal()">확인</button>';
+}
+
+function openEventEditor(item) {
+    document.getElementById('editingEventId').value = item.id;
+    document.getElementById('scheduleModalTitle').textContent = '일정 수정';
+    document.getElementById('scheduleSubmitButton').textContent = '수정 완료';
+    document.getElementById('deleteEventButton').style.display='inline-block';
+    document.getElementById('eventType').value=item.type;
+    document.getElementById('eventDate').value=item.date;
+    document.getElementById('eventTitle').value=item.title;
+    document.getElementById('eventGrade').value=item.grade ? String(item.grade) : 'all';
+    updateEventClassOptions();
+    document.getElementById('eventClass').value=item.classNo ? String(item.classNo) : 'all';
+    document.getElementById('eventPeriod').value=item.period;
+    document.getElementById('eventLocation').value=item.location;
+    document.getElementById('eventDescription').value=item.description;
+    openAuth('scheduleOverlay');
+}
+
+function updateEventClassOptions() {
+    const grade = document.getElementById('eventGrade').value;
+    const select = document.getElementById('eventClass');
+    const old = select.value;
+    select.innerHTML = '';
+    const all = document.createElement('option'); all.value = 'all'; all.textContent = '전체 반'; select.appendChild(all);
+    if (grade !== 'all') {
+        const count = grade === '2' ? 10 : 8;
+        for (let i = 1; i <= count; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = i + '반'; select.appendChild(option); }
+    }
+    select.value = [...select.options].some(o => o.value === old) ? old : 'all';
+}
+
+function openScheduleModal() {
+    document.getElementById('scheduleForm').reset();
+    document.getElementById('editingEventId').value='';
+    document.getElementById('scheduleModalTitle').textContent='일정 추가';
+    document.getElementById('scheduleSubmitButton').textContent='등록';
+    document.getElementById('deleteEventButton').style.display='none';
+    document.getElementById('eventDate').value = new Date().toISOString().slice(0,10);
+    updateEventClassOptions();
+    openAuth('scheduleOverlay');
+}
+
+async function saveTeacherEvent(event) {
+    event.preventDefault();
+    const gradeValue = document.getElementById('eventGrade').value;
+    const classValue = document.getElementById('eventClass').value;
+    const id = document.getElementById('editingEventId').value;
+    const data = {
+        type: document.getElementById('eventType').value,
+        title: document.getElementById('eventTitle').value.trim(),
+        date: document.getElementById('eventDate').value,
+        grade: gradeValue === 'all' ? 0 : Number(gradeValue),
+        classNo: classValue === 'all' ? 0 : Number(classValue),
+        period: document.getElementById('eventPeriod').value,
+        location: document.getElementById('eventLocation').value.trim(),
+        description: document.getElementById('eventDescription').value.trim()
+    };
+    try {
+        const saved = await apiRequest(id ? '/schedules/' + encodeURIComponent(id) : '/schedules', {
+            method: id ? 'PUT' : 'POST', body: JSON.stringify(data)
+        });
+        if (id) teacherEvents = teacherEvents.map(item => String(item.id) === String(id) ? saved : item);
+        else teacherEvents.push(saved);
+        renderTeacherBoard(); renderCalendar();
+        closeAuth('scheduleOverlay');
+    } catch (error) { alert(error.message); }
+}
+
+async function deleteEditingEvent() {
+    const id = document.getElementById('editingEventId').value;
+    if (!id) return;
+    if (!confirm('이 일정을 삭제할까요?')) return;
+    try {
+        await apiRequest('/schedules/' + encodeURIComponent(id), { method: 'DELETE' });
+        teacherEvents = teacherEvents.filter(item => String(item.id) !== String(id));
+        closeAuth('scheduleOverlay'); renderTeacherBoard(); renderCalendar();
+    } catch (error) { alert(error.message); }
+}
+
+function formatTarget(item) {
+    if (!item.grade) return '전체 대상';
+    return item.grade + '학년 ' + (item.classNo ? item.classNo + '반' : '전체 반');
+}
+
+function renderTeacherBoard() {
+    const list = document.getElementById('teacherBoardList');
+    if (!list) return;
+    const category = document.getElementById('categoryFilter').value;
+    const grade = document.getElementById('gradeFilter').value;
+    const classNo = document.getElementById('classFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+    let rows = teacherEvents.filter(item =>
+        (category === 'all' || item.type === category) &&
+        (grade === 'all' || String(item.grade) === grade || item.grade === 0) &&
+        (classNo === 'all' || String(item.classNo) === classNo || item.classNo === 0)
+    );
+    const periodNumber = value => Number(String(value || '').replace(/\D/g, '')) || 0;
+    rows.sort((a,b) => {
+        const chronological = a.date.localeCompare(b.date) || periodNumber(a.period) - periodNumber(b.period);
+        if (sort === 'dateDesc') return -chronological;
+        if (sort === 'grade') return (a.grade || 99) - (b.grade || 99) || chronological;
+        if (sort === 'gradeClass') return (a.grade || 99) - (b.grade || 99) || (a.classNo || 99) - (b.classNo || 99) || chronological;
+        return chronological;
+    });
+    list.innerHTML = '';
+    if (!rows.length) { list.innerHTML = '<div class="empty-state">조건에 맞는 일정이 없습니다.</div>'; return; }
+    rows.forEach(item => {
+        const el = document.createElement('div'); el.className = 'notice'; el.tabIndex = 0;
+        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = item.type; el.appendChild(tag);
+        const target = document.createElement('span'); target.className = 'notice-target'; target.textContent = formatTarget(item); el.appendChild(target);
+        const title = document.createElement('div'); title.className = 'notice-title'; title.textContent = item.title; el.appendChild(title);
+        const meta = document.createElement('div'); meta.className = 'notice-meta'; meta.textContent = item.date + (item.period ? ' · ' + item.period : '') + (item.location ? ' · ' + item.location : ''); el.appendChild(meta);
+        el.addEventListener('click', () => openEventEditor(item));
+        list.appendChild(el);
+    });
+}
+
+
+async function demoSignup(event) {
+    event.preventDefault();
+    const password = document.getElementById('signupPassword').value;
+    const confirmation = document.getElementById('signupPasswordConfirm').value;
+    if (password !== confirmation) {
+        alert('비밀번호가 일치하지 않습니다.');
+        document.getElementById('signupPasswordConfirm').focus();
+        return;
+    }
+    try {
+        await apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                name: document.getElementById('signupName').value.trim(),
+                username: document.getElementById('signupId').value.trim(),
+                password,
+                subject: document.getElementById('signupSubject').value
+            })
+        });
+        alert('가입 신청이 완료되었습니다. 관리자 승인 후 로그인할 수 있습니다.');
+        document.getElementById('signupPassword').value = '';
+        document.getElementById('signupPasswordConfirm').value = '';
+        closeAuth('signupOverlay');
+    } catch (error) { alert(error.message); }
+}
+
+function showTab(id, button) {
+    document.querySelectorAll('.tabs:not(.teacher-tabs) .tab').forEach(el=>el.classList.remove('active'));
+    document.querySelectorAll('#week,#today,#meal,#calendar').forEach(el=>el.classList.remove('active'));
+    document.getElementById(id).classList.add('active'); button.classList.add('active');
+}
+
+function openNotice(title, category, date, content) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalCategory').textContent = category;
+    document.getElementById('modalDate').textContent = date;
+    document.getElementById('modalContent').textContent = content;
+    document.getElementById('modalFooter').innerHTML = '<button class="modal-confirm" onclick="closeModal()">확인</button>';
+    document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function closeOutside(event) {
+    if (event.target.id === 'modalOverlay') {
+        closeModal();
+    }
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeModal();
+        closeAuth('loginOverlay');
+        closeAuth('signupOverlay');
+        closeAuth('settingsOverlay');
+        closeAuth('scheduleOverlay');
+    }
+});
+
+document.addEventListener('click', function(event) {
+    const wrap = document.getElementById('accountWrap');
+    if (wrap && !wrap.contains(event.target)) document.getElementById('accountMenu').classList.remove('active');
+});
+
+initializeApp();
+</script>
+</body>
+</html>
