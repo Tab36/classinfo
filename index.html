@@ -918,7 +918,7 @@ async function loadNeisMeals() {
                     const dishes = String(meal.DDISH_NM || '').split(/<br\s*\/?\s*>/i).map(s => s.trim()).filter(Boolean);
                     return `<div class="meal-entry"><strong>${escapeHtml(meal.MMEAL_SC_NM || '급식')}</strong><p>${dishes.map(escapeHtml).join('<br>')}</p>${meal.CAL_INFO ? `<small>${escapeHtml(meal.CAL_INFO)}</small>` : ''}</div>`;
                   }).join('')
-                : '<p>등록된 급식이 없어.</p>';
+                : '<p>등록된 급식 없음</p>';
             cards.push(`<div class="meal-day${key === todayKey ? ' today' : ''}"><h4>${dayNames[date.getDay()]} · ${date.getMonth()+1}/${date.getDate()}</h4>${menu}</div>`);
         }
         grid.innerHTML = cards.join('');
