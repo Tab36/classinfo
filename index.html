@@ -1390,11 +1390,49 @@ function showTab(id, button) {
     document.getElementById(id).classList.add('active'); button.classList.add('active');
 }
 
+function sanitizeNoticeHtml(html) {
+    const template = document.createElement('template');
+    template.innerHTML = String(html ?? '').replace(/\\n/g, '\n');
+    const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'A', 'CODE', 'PRE', 'HR']);
+    const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'VIDEO', 'AUDIO']);
+
+    function clean(node) {
+        [...node.childNodes].forEach(child => {
+            if (child.nodeType !== Node.ELEMENT_NODE) return;
+            if (blockedTags.has(child.tagName)) {
+                child.remove();
+                return;
+            }
+            clean(child);
+            if (!allowedTags.has(child.tagName)) {
+                child.replaceWith(...child.childNodes);
+                return;
+            }
+            [...child.attributes].forEach(attr => {
+                if (child.tagName !== 'A' || !['href', 'title'].includes(attr.name.toLowerCase())) {
+                    child.removeAttribute(attr.name);
+                }
+            });
+            if (child.tagName === 'A') {
+                const href = child.getAttribute('href') || '';
+                if (!/^(https?:|mailto:)/i.test(href.trim())) child.removeAttribute('href');
+                else {
+                    child.setAttribute('target', '_blank');
+                    child.setAttribute('rel', 'noopener noreferrer');
+                }
+            }
+        });
+    }
+
+    clean(template.content);
+    return template.innerHTML;
+}
+
 function openNotice(title, category, date, content) {
     document.getElementById('modalHeading').textContent = title;
     document.getElementById('modalCategory').textContent = category;
     document.getElementById('modalDate').textContent = date;
-    document.getElementById('modalContent').textContent = String(content ?? '').replace(/\\n/g, '\n');
+    document.getElementById('modalContent').innerHTML = sanitizeNoticeHtml(content);
     document.getElementById('modalFooter').innerHTML = '<button class="modal-confirm" onclick="closeModal()">확인</button>';
     document.getElementById('modalOverlay').classList.add('active');
 }
