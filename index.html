@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 <html lang="ko">
@@ -515,7 +516,7 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 </div>
 <div class="board-tools">
 <select aria-label="종류 필터" id="categoryFilter" onchange="renderTeacherBoard()">
-<option value="all">모든 종류</option><option>수행평가</option><option>이동수업</option><option>공지사항</option><option>행사·대회</option>
+<option value="all">모든 종류</option><option>수행평가</option><option>이동수업</option><option>공지사항</option><option>행사</option><option>대회</option>
 </select>
 <select aria-label="학년 필터" id="gradeFilter" onchange="renderTeacherBoard()">
 <option value="all">모든 학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
@@ -647,11 +648,11 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <aside>
 <div class="panel">
 <div class="panel-title">공지사항</div>
-<div id="publicNoticeList"><div class="empty-state">공지사항을 불러오는 중...</div></div>
+<div id="noticeBoardList"><div class="empty-state">게시물을 불러오는 중...</div></div>
 </div>
 <div class="panel">
-<div class="panel-title">교내 행사 / 대회</div>
-<div id="publicEventList"><div class="empty-state">행사·대회를 불러오는 중...</div></div>
+<div class="panel-title">교내 대회 • 행사</div>
+<div id="eventBoardList"><div class="empty-state">게시물을 불러오는 중...</div></div>
 </div>
 </aside>
 </div>
@@ -765,11 +766,11 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <div class="auth-overlay" id="scheduleOverlay" onclick="closeAuthOutside(event)">
 <div class="auth-modal event-modal">
 <div class="auth-heading"><h2 id="scheduleModalTitle">일정 추가</h2><button class="close-btn" onclick="closeAuth('scheduleOverlay')">×</button></div>
-<p class="auth-description">학생들에게 표시할 수행평가, 이동수업 등의 일정을 등록합니다.</p>
+<p class="auth-description">공지사항 게시판 또는 대회/행사 게시판에 표시할 내용을 등록합니다.</p>
 <form class="auth-form" id="scheduleForm" onsubmit="saveTeacherEvent(event)">
 <input id="editingEventId" type="hidden"/>
 <div class="event-form-grid">
-<div><label for="eventType">일정 종류</label><select id="eventType" required=""><option>수행평가</option><option>이동수업</option><option>공지사항</option><option>행사·대회</option></select></div>
+<div><label for="eventType">게시물 종류</label><select id="eventType" required=""><option>공지사항</option><option>수행평가</option><option>이동수업</option><option>행사</option><option>대회</option></select></div>
 <div><label for="eventDate">날짜</label><input id="eventDate" required="" type="date"/></div>
 <div class="full"><label for="eventTitle">제목</label><input id="eventTitle" placeholder="예: 과학 실험 수행평가" required=""/></div>
 <div><label for="eventGrade">대상 학년</label><select id="eventGrade" onchange="updateEventClassOptions()"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="all">전체 학년</option></select></div>
@@ -991,40 +992,47 @@ function displayDate(value) {
 }
 
 function renderPublicBoards() {
-    const noticeList = document.getElementById('publicNoticeList');
-    const eventList = document.getElementById('publicEventList');
+    const noticeList = document.getElementById('noticeBoardList');
+    const eventList = document.getElementById('eventBoardList');
     if (!noticeList || !eventList) return;
 
-    const notices = teacherEvents.filter(item => item.type === '공지사항')
-        .sort((a,b) => String(b.date).localeCompare(String(a.date)));
-    const events = teacherEvents.filter(item => ['행사·대회','행사','대회'].includes(item.type))
-        .sort((a,b) => String(a.date).localeCompare(String(b.date)));
+    const noticeTypes = ['공지사항', '수행평가', '수행', '이동수업', '이동 수업'];
+    const eventTypes = ['행사', '대회', '행사·대회'];
+    const sortNewest = (a, b) => String(b.date).localeCompare(String(a.date));
 
-    const makeCard = item => {
-        const card = document.createElement('div');
-        card.className = 'notice';
-        card.tabIndex = 0;
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = item.type;
-        const title = document.createElement('div');
-        title.className = 'notice-title';
-        title.textContent = item.title;
-        const meta = document.createElement('div');
-        meta.className = 'notice-meta';
-        meta.textContent = displayDate(item.date);
-        card.append(tag, title, meta);
-        card.addEventListener('click', () => openNotice(item.title, item.type, displayDate(item.date), item.description || ''));
-        card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
-        return card;
-    };
+    function renderList(container, rows, emptyText) {
+        container.replaceChildren();
+        if (!rows.length) {
+            container.innerHTML = `<div class="empty-state">${emptyText}</div>`;
+            return;
+        }
+        rows.sort(sortNewest).slice(0, 20).forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'notice';
+            card.tabIndex = 0;
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = item.type === '행사·대회' ? '행사' : item.type === '수행' ? '수행평가' : item.type === '이동 수업' ? '이동수업' : item.type;
+            const title = document.createElement('div');
+            title.className = 'notice-title';
+            title.textContent = item.title;
+            const meta = document.createElement('div');
+            meta.className = 'notice-meta';
+            meta.textContent = displayDate(item.date);
+            card.append(tag, title, meta);
+            card.addEventListener('click', () => openNotice(item.title, tag.textContent, displayDate(item.date), item.description || ''));
+            card.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    card.click();
+                }
+            });
+            container.appendChild(card);
+        });
+    }
 
-    noticeList.replaceChildren();
-    eventList.replaceChildren();
-    if (!notices.length) noticeList.innerHTML = '<div class="empty-state">등록된 공지사항이 없습니다.</div>';
-    else notices.slice(0, 5).forEach(item => noticeList.appendChild(makeCard(item)));
-    if (!events.length) eventList.innerHTML = '<div class="empty-state">등록된 행사·대회가 없습니다.</div>';
-    else events.slice(0, 5).forEach(item => eventList.appendChild(makeCard(item)));
+    renderList(noticeList, teacherEvents.filter(item => noticeTypes.includes(item.type)), '등록된 공지사항이 없습니다.');
+    renderList(eventList, teacherEvents.filter(item => eventTypes.includes(item.type)), '등록된 행사나 대회가 없습니다.');
 }
 
 function activateTeacher(teacher) {
