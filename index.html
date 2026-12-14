@@ -933,6 +933,11 @@ async function loadComciganTimetable() {
     }
 }
 
+function formatPublicTeacherName(name) {
+    const value = String(name || '').trim();
+    return value ? `${value.replace(/○+$/, '')}○` : '';
+}
+
 function renderComciganWeek(data) {
     const days = ['월', '화', '수', '목', '금'];
     const timetable = data.timetable || [];
@@ -945,7 +950,7 @@ function renderComciganWeek(data) {
         for (let day = 0; day < 5; day++) {
             const item = timetable[day]?.items?.[period];
             if (!item) html += '<div>-</div>';
-            else html += `<div class="subject">${escapeHtml(item.subject || '미정')}<span class="teacher">${escapeHtml(item.teacher || '')}</span></div>`;
+            else html += `<div class="subject">${escapeHtml(item.subject || '미정')}<span class="teacher">${escapeHtml(formatPublicTeacherName(item.teacher))}</span></div>`;
         }
     }
     html += '</div>';
@@ -966,7 +971,7 @@ function renderComciganToday(data) {
         container.innerHTML = '<p style="text-align:center;color:#888;padding:24px">오늘 등록된 수업이 없어.</p>';
         return;
     }
-    container.innerHTML = items.map((item, i) => `<div class="today-item"><div class="time"><strong>${i + 1}교시</strong><span>${escapeHtml(times[i] || '')}</span></div><div class="today-subject"><span class="subject-name">${escapeHtml(item.subject || '미정')}</span><span class="today-teacher">${escapeHtml(item.teacher || '')}</span></div></div>`).join('');
+    container.innerHTML = items.map((item, i) => `<div class="today-item"><div class="time"><strong>${i + 1}교시</strong><span>${escapeHtml(times[i] || '')}</span></div><div class="today-subject"><span class="subject-name">${escapeHtml(item.subject || '미정')}</span><span class="today-teacher">${escapeHtml(formatPublicTeacherName(item.teacher))}</span></div></div>`).join('');
 }
 
 async function loadTeacherEvents() {
