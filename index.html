@@ -488,7 +488,7 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <header>
 <div class="logo">SCHOOL LIFE</div>
 <div class="header-right">
-<div class="header-info">2026년 12월 11일 · 금요일</div>
+<div class="header-info" id="headerDate"></div>
 <div class="header-buttons">
 <button class="signup-btn" onclick="openAuth('signupOverlay')">교사 회원가입</button>
 <button class="login-btn" id="loginButton" onclick="demoLogin()">교사 로그인</button>
@@ -541,7 +541,7 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <span>과학실 이동 수업</span>
 <div class="notice-meta">12월 16일</div>
 </div>
-</div><div class="panel">
+</div><div class="panel" id="timetablePanel">
 <div class="panel-title-row">
 <div class="panel-title">시간표</div>
 <div class="class-selectors" id="classSelectors">
@@ -647,31 +647,11 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <aside>
 <div class="panel">
 <div class="panel-title">공지사항</div>
-<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.10','Lorem ipsum dolor sit amet, consectetur adipiscing elit.\\n\\nSed do eiusmod tempor incididunt ut labore et dolore magna aliqua.')">
-<div class="notice-title">Lorem ipsum dolor sit amet</div>
-<div class="notice-meta">2026.12.10</div>
-</div>
-<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.09','Lorem ipsum dolor sit amet, consectetur adipiscing elit.')">
-<div class="notice-title">Lorem ipsum dolor sit amet</div>
-<div class="notice-meta">2026.12.09</div>
-</div>
-<div class="notice" onclick="openNotice('Lorem ipsum dolor sit amet','공지사항','2026.12.08','Lorem ipsum dolor sit amet, consectetur adipiscing elit.')">
-<div class="notice-title">Lorem ipsum dolor sit amet</div>
-<div class="notice-meta">2026.12.08</div>
-</div>
+<div id="publicNoticeList"><div class="empty-state">공지사항을 불러오는 중...</div></div>
 </div>
 <div class="panel">
 <div class="panel-title">교내 행사 / 대회</div>
-<div class="notice" onclick="openNotice('교내 과학 탐구 대회','대회','2026.12.11','교내 과학 탐구 대회 참가자를 모집합니다.\\n\\n신청 기간: 12.11 ~ 12.20\\n장소: 과학실\\n참가 대상: 전교생')">
-<span class="tag">대회</span>
-<div class="notice-title">교내 과학 탐구 대회</div>
-<div class="notice-meta">신청 기간: 12.11 ~ 12.20</div>
-</div>
-<div class="notice" onclick="openNotice('학교 축제','행사','2026.12.22','학교 축제가 개최됩니다.\\n\\n일시: 12월 22일\\n장소: 강당')">
-<span class="tag">행사</span>
-<div class="notice-title">학교 축제</div>
-<div class="notice-meta">12월 22일 개최</div>
-</div>
+<div id="publicEventList"><div class="empty-state">행사·대회를 불러오는 중...</div></div>
 </div>
 </aside>
 </div>
@@ -681,11 +661,10 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <div class="modal-overlay" id="modalOverlay" onclick="closeOutside(event)">
 <div class="modal">
 <div class="modal-header">
-<h2>게시글 상세 정보</h2>
+<h2 id="modalHeading">게시글</h2>
 <button class="close-btn" onclick="closeModal()">×</button>
 </div>
 <div class="modal-category" id="modalCategory"></div>
-<div class="modal-title" id="modalTitle"></div>
 <div class="modal-date" id="modalDate"></div>
 <div class="modal-content" id="modalContent"></div>
 <div class="modal-footer" id="modalFooter">
@@ -836,6 +815,14 @@ function closeAuthOutside(event) {
     }
 }
 
+function updateHeaderDate() {
+    const el = document.getElementById('headerDate');
+    if (!el) return;
+    const now = new Date();
+    const weekdays = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+    el.textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 · ${weekdays[now.getDay()]}`;
+}
+
 const API_BASE = 'https://popboard.seojin8550.workers.dev';
 const TOKEN_KEY = 'schoolLifeToken';
 const demoTeacher = { name: '', subject: '' };
@@ -918,7 +905,7 @@ async function loadNeisMeals() {
                     const dishes = String(meal.DDISH_NM || '').split(/<br\s*\/?\s*>/i).map(s => s.trim()).filter(Boolean);
                     return `<div class="meal-entry"><strong>${escapeHtml(meal.MMEAL_SC_NM || '급식')}</strong><p>${dishes.map(escapeHtml).join('<br>')}</p>${meal.CAL_INFO ? `<small>${escapeHtml(meal.CAL_INFO)}</small>` : ''}</div>`;
                   }).join('')
-                : '<p>등록된 급식 없음</p>';
+                : '<p>등록된 급식이 없어.</p>';
             cards.push(`<div class="meal-day${key === todayKey ? ' today' : ''}"><h4>${dayNames[date.getDay()]} · ${date.getMonth()+1}/${date.getDate()}</h4>${menu}</div>`);
         }
         grid.innerHTML = cards.join('');
@@ -994,9 +981,58 @@ async function loadTeacherEvents() {
     teacherEvents = await apiRequest('/schedules');
     renderTeacherBoard();
     renderCalendar();
+    renderPublicBoards();
+}
+
+function displayDate(value) {
+    if (!value) return '';
+    const parts = String(value).split('-');
+    return parts.length === 3 ? `${parts[0]}.${parts[1]}.${parts[2]}` : String(value);
+}
+
+function renderPublicBoards() {
+    const noticeList = document.getElementById('publicNoticeList');
+    const eventList = document.getElementById('publicEventList');
+    if (!noticeList || !eventList) return;
+
+    const notices = teacherEvents.filter(item => item.type === '공지사항')
+        .sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    const events = teacherEvents.filter(item => ['행사·대회','행사','대회'].includes(item.type))
+        .sort((a,b) => String(a.date).localeCompare(String(b.date)));
+
+    const makeCard = item => {
+        const card = document.createElement('div');
+        card.className = 'notice';
+        card.tabIndex = 0;
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = item.type;
+        const title = document.createElement('div');
+        title.className = 'notice-title';
+        title.textContent = item.title;
+        const meta = document.createElement('div');
+        meta.className = 'notice-meta';
+        meta.textContent = displayDate(item.date);
+        card.append(tag, title, meta);
+        card.addEventListener('click', () => openNotice(item.title, item.type, displayDate(item.date), item.description || ''));
+        card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
+        return card;
+    };
+
+    noticeList.replaceChildren();
+    eventList.replaceChildren();
+    if (!notices.length) noticeList.innerHTML = '<div class="empty-state">등록된 공지사항이 없습니다.</div>';
+    else notices.slice(0, 5).forEach(item => noticeList.appendChild(makeCard(item)));
+    if (!events.length) eventList.innerHTML = '<div class="empty-state">등록된 행사·대회가 없습니다.</div>';
+    else events.slice(0, 5).forEach(item => eventList.appendChild(makeCard(item)));
 }
 
 function activateTeacher(teacher) {
+    const mainSection = document.getElementById('timetablePanel')?.parentElement;
+    const timetablePanel = document.getElementById('timetablePanel');
+    const mySchedulePanel = document.getElementById('teacherBoardPanel');
+    if (mainSection && timetablePanel) mainSection.insertBefore(timetablePanel, mainSection.firstElementChild);
+    if (mainSection && mySchedulePanel) mainSection.appendChild(mySchedulePanel);
     demoTeacher.name = teacher.name;
     demoTeacher.subject = teacher.subject;
     document.getElementById('loginButton').style.display = 'none';
@@ -1216,7 +1252,7 @@ async function saveTeacherEvent(event) {
         });
         if (id) teacherEvents = teacherEvents.map(item => String(item.id) === String(id) ? saved : item);
         else teacherEvents.push(saved);
-        renderTeacherBoard(); renderCalendar();
+        renderTeacherBoard(); renderCalendar(); renderPublicBoards();
         closeAuth('scheduleOverlay');
     } catch (error) { alert(error.message); }
 }
@@ -1228,7 +1264,7 @@ async function deleteEditingEvent() {
     try {
         await apiRequest('/schedules/' + encodeURIComponent(id), { method: 'DELETE' });
         teacherEvents = teacherEvents.filter(item => String(item.id) !== String(id));
-        closeAuth('scheduleOverlay'); renderTeacherBoard(); renderCalendar();
+        closeAuth('scheduleOverlay'); renderTeacherBoard(); renderCalendar(); renderPublicBoards();
     } catch (error) { alert(error.message); }
 }
 
@@ -1304,10 +1340,10 @@ function showTab(id, button) {
 }
 
 function openNotice(title, category, date, content) {
-    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalHeading').textContent = title;
     document.getElementById('modalCategory').textContent = category;
     document.getElementById('modalDate').textContent = date;
-    document.getElementById('modalContent').textContent = content;
+    document.getElementById('modalContent').textContent = String(content ?? '').replace(/\\n/g, '\n');
     document.getElementById('modalFooter').innerHTML = '<button class="modal-confirm" onclick="closeModal()">확인</button>';
     document.getElementById('modalOverlay').classList.add('active');
 }
@@ -1337,6 +1373,8 @@ document.addEventListener('click', function(event) {
     if (wrap && !wrap.contains(event.target)) document.getElementById('accountMenu').classList.remove('active');
 });
 
+updateHeaderDate();
+setInterval(updateHeaderDate, 60 * 1000);
 initializeApp();
 </script>
 </body>
