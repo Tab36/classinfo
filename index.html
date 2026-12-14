@@ -161,6 +161,35 @@ main {
 .today-teacher { font-size: 11px; color: #999; }
 .extra { margin-left: auto; color: #3867d6; font-size: 12px; }
 
+.meal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.meal-week-label {
+    min-width: 220px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #343b4d;
+}
+
+.meal-week-arrow {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e1e6f0;
+    border-radius: 8px;
+    background: white;
+    color: #3867d6;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+}
+.meal-week-arrow:hover { background: #edf2ff; }
+
 .meal-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -592,6 +621,11 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <div id="teacherToday" style="display:none"></div>
 </div>
 <div class="tab-content" id="meal">
+<div class="meal-toolbar">
+<button class="meal-week-arrow" type="button" aria-label="지난 주 급식" onclick="changeMealWeek(-1)">‹</button>
+<div class="meal-week-label" id="mealWeekLabel">날짜 불러오는 중...</div>
+<button class="meal-week-arrow" type="button" aria-label="다음 주 급식" onclick="changeMealWeek(1)">›</button>
+</div>
 <div class="meal-grid" id="mealGrid">
 <div class="meal-day" style="grid-column:1/-1"><p>급식 정보를 불러오는 중...</p></div>
 </div>
@@ -831,22 +865,42 @@ function localDateKey(date) {
     return `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}`;
 }
 
+let mealWeekOffset = 0;
+let mealRequestId = 0;
+
+function changeMealWeek(delta) {
+    mealWeekOffset += delta;
+    loadNeisMeals();
+}
+
+function formatMealDate(date) {
+    return `${date.getFullYear()}.${String(date.getMonth()+1).padStart(2,'0')}.${String(date.getDate()).padStart(2,'0')}`;
+}
+
 async function loadNeisMeals() {
     const grid = document.getElementById('mealGrid');
-    if (!grid) return;
+    const label = document.getElementById('mealWeekLabel');
+    if (!grid || !label) return;
+
+    const requestId = ++mealRequestId;
     const now = new Date();
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + mealWeekOffset * 7);
     const friday = new Date(monday);
     friday.setDate(monday.getDate() + 4);
     const from = localDateKey(monday);
     const to = localDateKey(friday);
     const dayNames = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
-    grid.innerHTML = '<div class="meal-day" style="grid-column:1/-1"><p>이번 주 급식 정보를 불러오는 중...</p></div>';
+
+    label.textContent = `${formatMealDate(monday)} ~ ${formatMealDate(friday)}`;
+    grid.innerHTML = '<div class="meal-day" style="grid-column:1/-1"><p>급식 정보를 불러오는 중...</p></div>';
+
     try {
         const response = await fetch(`${API_BASE}/meals?from=${from}&to=${to}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `급식 조회 실패 (${response.status})`);
+        if (requestId !== mealRequestId) return;
+
         const byDate = new Map();
         (data.meals || []).forEach(meal => {
             if (!byDate.has(meal.MLSV_YMD)) byDate.set(meal.MLSV_YMD, []);
@@ -865,10 +919,11 @@ async function loadNeisMeals() {
                     return `<div class="meal-entry"><strong>${escapeHtml(meal.MMEAL_SC_NM || '급식')}</strong><p>${dishes.map(escapeHtml).join('<br>')}</p>${meal.CAL_INFO ? `<small>${escapeHtml(meal.CAL_INFO)}</small>` : ''}</div>`;
                   }).join('')
                 : '<p>등록된 급식이 없어.</p>';
-            cards.push(`<div class="meal-day${key === todayKey ? ' today' : ''}"><h4>${dayNames[date.getDay()]} · ${date.getMonth()+1}/${date.getDate()}</h4>${key === todayKey ? '<span class="today-badge">TODAY</span>' : ''}${menu}</div>`);
+            cards.push(`<div class="meal-day${key === todayKey ? ' today' : ''}"><h4>${dayNames[date.getDay()]} · ${date.getMonth()+1}/${date.getDate()}</h4>${menu}</div>`);
         }
         grid.innerHTML = cards.join('');
     } catch (error) {
+        if (requestId !== mealRequestId) return;
         grid.innerHTML = `<div class="meal-day" style="grid-column:1/-1"><p style="color:#c44">급식을 불러오지 못했습니다: ${escapeHtml(error.message)}</p></div>`;
     }
 }
