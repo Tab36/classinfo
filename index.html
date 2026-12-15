@@ -961,15 +961,16 @@ function formatPublicTeacherName(name) {
 
 function renderComciganWeek(data) {
     const days = ['월', '화', '수', '목', '금'];
+    const dayPeriodLimits = [Infinity, Infinity, 5, 6, Infinity];
     const timetable = data.timetable || [];
     const times = data.times || [];
-    const maxPeriods = Math.max(0, ...timetable.map(day => (day.items || []).length));
+    const maxPeriods = Math.max(0, ...timetable.map((day, index) => Math.min((day.items || []).length, dayPeriodLimits[index] ?? Infinity)));
     let html = '<div class="week-grid"><div class="day">교시</div>' + days.map(d => `<div class="day">${d}</div>`).join('');
     for (let period = 0; period < maxPeriods; period++) {
         const start = times[period] || '';
         html += `<div class="period">${period + 1}교시<span class="period-time">${escapeHtml(start)}</span></div>`;
         for (let day = 0; day < 5; day++) {
-            const item = timetable[day]?.items?.[period];
+            const item = period < dayPeriodLimits[day] ? timetable[day]?.items?.[period] : null;
             if (!item) html += '<div>-</div>';
             else html += `<div class="subject">${escapeHtml(item.subject || '미정')}<span class="teacher">${escapeHtml(formatPublicTeacherName(item.teacher))}</span></div>`;
         }
@@ -986,7 +987,8 @@ function renderComciganToday(data) {
         container.innerHTML = '<p style="text-align:center;color:#888;padding:24px">오늘은 수업이 없는 날이야.</p>';
         return;
     }
-    const items = data.timetable?.[dayIndex]?.items || [];
+    const dayPeriodLimit = [Infinity, Infinity, 5, 6, Infinity][dayIndex];
+    const items = (data.timetable?.[dayIndex]?.items || []).slice(0, dayPeriodLimit);
     const times = data.times || [];
     if (!items.length) {
         container.innerHTML = '<p style="text-align:center;color:#888;padding:24px">오늘 등록된 수업이 없어.</p>';
@@ -1223,12 +1225,14 @@ async function loadTeacherTimetable() {
 function renderTeacherTimetable() {
     const grid = document.getElementById('teacherWeekGrid');
     const dayNames = ['월','화','수','목','금'];
-    const maxPeriod = Math.max(0, ...teacherTimetable.map(x => Number(x.period) || 0));
+    const dayPeriodLimits = [Infinity, Infinity, 5, 6, Infinity];
+    const visibleLessons = teacherTimetable.filter(x => Number(x.period) <= (dayPeriodLimits[x.day] ?? Infinity));
+    const maxPeriod = Math.max(0, ...visibleLessons.map(x => Number(x.period) || 0));
     let html = '<div class="day">교시</div>' + dayNames.map(d => `<div class="day">${d}</div>`).join('');
     for (let period=1; period<=maxPeriod; period++) {
         html += `<div class="period">${period}교시</div>`;
         for (let day=0; day<5; day++) {
-            const lessons = teacherTimetable.filter(x => x.period === period && x.day === day);
+            const lessons = period <= dayPeriodLimits[day] ? visibleLessons.filter(x => x.period === period && x.day === day) : [];
             html += `<div>${lessons.map(x => `${x.grade}-${x.classNum} ${escapeHtml(x.subject)}`).join('<br>') || '-'}</div>`;
         }
     }
@@ -1348,7 +1352,8 @@ function renderTeacherDailySchedule() {
     const today = new Date().getDay();
     const dayIndex = today >= 1 && today <= 5 ? today - 1 : -1;
     if (dayIndex < 0) { container.innerHTML = '<div class="empty-state">오늘은 수업이 없는 날입니다.</div>'; return; }
-    const rows = teacherTimetable.filter(x => x.day === dayIndex).sort((a,b) => a.period-b.period);
+    const dayPeriodLimit = [Infinity, Infinity, 5, 6, Infinity][dayIndex];
+    const rows = teacherTimetable.filter(x => x.day === dayIndex && Number(x.period) <= dayPeriodLimit).sort((a,b) => a.period-b.period);
     if (!rows.length) { container.innerHTML = '<div class="empty-state">오늘 등록된 담당 수업이 없습니다.</div>'; return; }
     container.innerHTML = rows.map(row => `<div class="today-item"><div class="time"><strong>${row.period}교시</strong></div><div class="today-subject"><span class="subject-name">${row.grade}-${row.classNum} ${escapeHtml(row.subject)}</span><span class="today-teacher">담당 수업</span></div></div>`).join('');
 }
