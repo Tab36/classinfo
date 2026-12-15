@@ -1232,8 +1232,9 @@ function renderTeacherTimetable() {
     for (let period=1; period<=maxPeriod; period++) {
         html += `<div class="period">${period}교시</div>`;
         for (let day=0; day<5; day++) {
-            const lessons = period <= dayPeriodLimits[day] ? visibleLessons.filter(x => x.period === period && x.day === day) : [];
-            html += `<div>${lessons.map(x => `${x.grade}-${x.classNum} ${escapeHtml(x.subject)}`).join('<br>') || '-'}</div>`;
+            const isUnavailablePeriod = period > dayPeriodLimits[day];
+            const lessons = isUnavailablePeriod ? [] : visibleLessons.filter(x => Number(x.period) === period && Number(x.day) === day);
+            html += `<div>${isUnavailablePeriod ? '' : (lessons.map(x => `${x.grade}-${x.classNum} ${escapeHtml(x.subject)}`).join('<br>') || '-')}</div>`;
         }
     }
     grid.innerHTML = maxPeriod ? html : '<div class="empty-state" style="grid-column:1/-1">일치하는 수업이 없습니다.</div>';
