@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 <html lang="ko">
@@ -762,7 +763,7 @@ footer { text-align: center; color: #aaa; padding: 30px; font-size: 12px; }
 <div class="auth-overlay" id="settingsOverlay" onclick="closeAuthOutside(event)">
 <div class="auth-modal">
 <div class="auth-heading"><h2>계정 설정</h2><button class="close-btn" onclick="closeAuth('settingsOverlay')">×</button></div>
-<p class="auth-description">교사 계정 정보를 수정합니다. 변경 내용은 현재 화면에만 적용됩니다.</p>
+<p class="auth-description">교사 계정 정보를 수정합니다. 변경 내용은 데이터베이스에 저장됩니다.</p>
 <form class="settings-form" onsubmit="saveSettings(event)">
 <div class="settings-field"><label for="settingsName">표시 이름</label><input id="settingsName" required=""/></div>
 <div class="settings-field"><label for="settingsSubject">담당 과목</label><select id="settingsSubject"><option>국어</option><option>영어</option><option>수학</option><option>사회</option><option>과학</option><option>음악</option><option>미술</option><option>체육</option><option>도덕</option><option>기술</option><option>가정</option><option>정보</option><option>진로직업</option></select></div>
@@ -1293,13 +1294,28 @@ function openSettings() {
     openAuth('settingsOverlay');
 }
 
-function saveSettings(event) {
+async function saveSettings(event) {
     event.preventDefault();
-    demoTeacher.name = document.getElementById('settingsName').value.trim() + ' 선생님';
-    demoTeacher.subject = document.getElementById('settingsSubject').value;
-    updateAccountDisplay();
-    closeAuth('settingsOverlay');
-    alert('계정 설정을 화면에 반영했습니다.');
+    const button = document.querySelector('#settingsOverlay .auth-submit');
+    button.disabled = true;
+    try {
+        const name = document.getElementById('settingsName').value.trim();
+        const subject = document.getElementById('settingsSubject').value;
+        const updated = await apiRequest('/auth/me', {
+            method: 'PUT',
+            body: JSON.stringify({ name, subject })
+        });
+        demoTeacher.name = updated.name + ' 선생님';
+        demoTeacher.subject = updated.subject;
+        updateAccountDisplay();
+        await loadTeacherTimetable();
+        closeAuth('settingsOverlay');
+        alert('계정 정보가 데이터베이스에 저장되었습니다.');
+    } catch (error) {
+        alert('계정 정보 저장 실패: ' + error.message);
+    } finally {
+        button.disabled = false;
+    }
 }
 
 function logoutDemo() {
